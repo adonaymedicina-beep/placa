@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Verifica Placa — Mobile Deck</title>
+
+  <style>
+    :root{
+      --bg1:#071a35;
+      --bg2:#0b2b5a;
+      --bg3:#0f3b78;
+
+      --accent:#4da3ff;
+      --accent2:#79c7ff;
+
+      --text:#f4f8ff;
+      --muted:rgba(244,248,255,.78);
+
+      --card:rgba(255,255,255,.09);
+      --stroke:rgba(255,255,255,.14);
+      --shadow: 0 16px 42px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(900px 650px at 85% 18%, rgba(77,163,255,.20), transparent 60%),
+        radial-gradient(900px 650px at 15% 88%, rgba(121,199,255,.14), transparent 60%),
+        linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      overflow:hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      touch-action: pan-x pan-y;
+    }
+
+    .viewport{
+      height:100svh;
+      height:100vh;
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+               max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+
+    .hscroll{
+      height:100%;
+      width:100%;
+      display:flex;
+      gap:14px;
+      overflow-x:auto;
+      overflow-y:hidden;
+      scroll-snap-type:x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 8px;
+    }
+
+    .hscroll::-webkit-scrollbar{height:10px}
+    .hscroll::-webkit-scrollbar-thumb{
+      background: rgba(255,255,255,.22);
+      border-radius:999px;
+      border:2px solid rgba(0,0,0,0);
+      background-clip: padding-box;
+    }
+    .hscroll::-webkit-scrollbar-track{background:transparent}
+
+    .slide{
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      scroll-snap-align: start;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.035));
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position:relative;
+    }
+
+    .vscroll{
+      height:100%;
+      overflow-y:auto;
+      overflow-x:auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 18px 16px 62px 16px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,.28) transparent;
+    }
+    .vscroll::-webkit-scrollbar{width:10px}
+    .vscroll::-webkit-scrollbar-thumb{
+      background: rgba(255,255,255,.20);
+      border-radius:999px;
+      border:2px solid rgba(0,0,0,0);
+      background-clip: padding-box;
+    }
+    .vscroll::-webkit-scrollbar-track{background:transparent}
+
+    .topline{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom: 12px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:950;
+      letter-spacing:.2px;
+      font-size:14px;
+    }
+    .dot{
+      width:11px;height:11px;border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, #fff, var(--accent) 55%, rgba(77,163,255,.18));
+      box-shadow: 0 0 14px rgba(77,163,255,.35);
+    }
+    .meta{
+      font-size:12px;
+      color:var(--muted);
+      white-space:nowrap;
+      opacity:.95;
+    }
+
+    h1{margin:0 0 10px 0; font-size:28px; line-height:1.12}
+    h2{margin:0 0 10px 0; font-size:22px; line-height:1.15}
+    h3{margin:0 0 8px 0; font-size:16px; line-height:1.25}
+    p{margin:10px 0; color:var(--muted); font-size:15px; line-height:1.55}
+    ul{margin:8px 0 0 18px; padding:0}
+    li{margin:8px 0; color:var(--muted); font-size:15px; line-height:1.45}
+
+    .card{
+      background: var(--card);
+      border:1px solid var(--stroke);
+      border-radius:16px;
+      padding:14px 14px;
+      margin-top: 12px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .kpi{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    .kpi .mini{
+      background: rgba(0,0,0,.14);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:14px;
+      padding:12px;
+    }
+    .kpi .value{
+      font-size:18px;
+      font-weight:950;
+      margin-bottom:6px;
+      background: linear-gradient(90deg, #fff, rgba(255,255,255,.72));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+    .kpi .label{font-size:12px;color:var(--muted);line-height:1.25}
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:12px; color:rgba(255,255,255,.90);
+      padding:7px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      margin:8px 8px 0 0;
+      white-space:nowrap;
+    }
+    .pill b{color:#fff}
+
+    .risk{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:12px 12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.14);
+      margin-top: 12px;
+    }
+    .icon{
+      width:30px; height:30px; border-radius:10px;
+      display:flex; align-items:center; justify-content:center;
+      background: rgba(77,163,255,.14);
+      border:1px solid rgba(77,163,255,.35);
+      flex:0 0 auto;
+      font-size:16px;
+    }
+    .risk .title{font-weight:950; font-size:14px; margin-bottom:2px}
+    .risk .desc{font-size:12.8px; color:var(--muted); line-height:1.35}
+
+    .tableWrap{
+      margin-top:12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.14);
+      overflow:auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table{
+      border-collapse:collapse;
+      width: 860px;
+      min-width: 860px;
+    }
+    th,td{
+      padding:12px 12px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      text-align:left;
+      vertical-align:top;
+      font-size:12.8px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+    th{
+      color:rgba(255,255,255,.92);
+      font-weight:950;
+      background: rgba(0,0,0,.16);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    tr:last-child td{border-bottom:none}
+
+    details{
+      margin-top:12px;
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:16px;
+      background: rgba(0,0,0,.12);
+      overflow:hidden;
+    }
+    details > summary{
+      list-style:none;
+      cursor:pointer;
+      padding:12px 12px;
+      font-weight:950;
+      color:rgba(255,255,255,.92);
+      display:flex;
+      align-items:center;
+      gap:10px;
+      user-select:none;
+      font-size:14px;
+    }
+    details > summary::-webkit-details-marker{display:none}
+    details > summary:before{content:"▸"; opacity:.9}
+    details[open] > summary:before{content:"▾"}
+    details .detailsBody{
+      padding:0 12px 12px 12px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.45;
+    }
+    details .detailsBody ul li{font-size:13px; margin:6px 0}
+
+    .dock{
+      position:absolute;
+      left:0; right:0; bottom:0;
+      padding: 10px 12px max(10px, env(safe-area-inset-bottom)) 12px;
+      background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.35));
+      border-top: 1px solid rgba(255,255,255,.10);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      pointer-events:none;
+    }
+    .dock .left, .dock .right {display:flex; align-items:center; gap:10px;}
+    .dock .right{gap:8px}
+    .dock .left{min-width: 140px}
+
+    .progress{
+      width: 140px;
+      height:8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.22);
+      overflow:hidden;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+    }
+    .counter{
+      font-size:12px;
+      color:rgba(255,255,255,.78);
+      white-space:nowrap;
+    }
+
+    .btn{
+      pointer-events:auto;
+      cursor:pointer;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.28);
+      color:rgba(255,255,255,.92);
+      padding:9px 11px;
+      border-radius:14px;
+      font-weight:950;
+      font-size:14px;
+      backdrop-filter: blur(8px);
+    }
+    .btn:active{transform: translateY(1px);}
+
+    .tip{
+      margin-top: 10px;
+      font-size: 12px;
+      color: rgba(255,255,255,.62);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="viewport">
+    <div class="hscroll" id="hscroll" aria-label="Apresentação mobile — rolagem horizontal">
+
+      <!-- SLIDE 1 -->
+      <section class="slide" data-title="Capa">
+        <div class="vscroll">
+          <div class="topline">
+            <div class="brand"><span class="dot"></span> Verifica Placa</div>
+            <div class="meta">Mobile • iOS/Android</div>
+          </div>
+
+          <h1>Transformando a validação veicular com IA</h1>
+          <p>Automação para reduzir custos operacionais, eliminar erros humanos e acelerar decisões com evidência.</p>
+
+          <div class="grid">
+            <div class="card">
+              <h2>O que é</h2>
+              <ul>
+                <li>Sistema de <b>apoio à decisão</b> para validação veicular.</li>
+                <li>Centraliza dados e aplica critérios técnicos padronizados.</li>
+                <li>Entrega <b>classificação</b> e <b>laudo auditável</b> com evidências.</li>
+              </ul>
+              <details>
+                <summary>Detalhes</summary>
+                <div class="detailsBody">
+                  <ul>
+                    <li>Entrada rápida na ponta (placa + contexto).</li>
+                    <li>Consulta em bases autorizadas e consolidação.</li>
+                    <li>Triagem por risco para priorizar revisão humana.</li>
+                    <li>Trilha completa para auditoria e governança.</li>
+                  </ul>
+                </div>
+              </details>
+            </div>
+
+            <div class="card">
+              <h2>Impacto alvo</h2>
+              <div class="kpi">
+                <div class="mini"><div class="value">↓ Custos</div><div class="label">menos horas repetitivas</div></div>
+                <div class="mini"><div class="value">↓ Erros</div><div class="label">menos subjetividade</div></div>
+                <div class="mini"><div class="value">↑ Produt.</div><div class="label">mais volume / equipe</div></div>
+                <div class="mini"><div class="value">↑ Receita</div><div class="label">menos perdas / reclass.</div></div>
+              </div>
+
+              <div style="margin-top:10px">
+                <span class="pill"><b>Saída:</b> laudo + evidências</span>
+                <span class="pill"><b>Modelo:</b> humano no final</span>
+                <span class="pill"><b>Foco:</b> governança</span>
+              </div>
+
+              <div class="tip">Role ↑↓ (conteúdo) e arraste ↔ (slides).</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dock">
+          <div class="left">
+            <div class="progress"><div class="bar" id="bar"></div></div>
+            <div class="counter" id="counter">1 / 7</div>
+          </div>
+          <div class="right">
+            <button class="btn" id="prev" aria-label="Slide anterior">←</button>
+            <button class="btn" id="next" aria-label="Próximo slide">→</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2 -->
+      <section class="slide" data-title="Problema">
+        <div class="vscroll">
+          <div class="topline">
+            <div class="brand"><span class="dot"></span> Verifica Placa</div>
+            <div class="meta">Problema</div>
+          </div>
+
+          <h2>Processos manuais viram gargalo e risco</h2>
+          <p>O custo invisível da subjetividade na validação veicular.</p>
+
+          <div class="card">
+            <h3>Ineficiência operacional</h3>
+            <ul>
+              <li>Análise visual humana consome tempo e limita escala.</li>
+              <li>Decisão varia entre analistas (falta de padronização).</li>
+              <li>Atrasos impactam listas de leilões e giro de estoque.</li>
+            </ul>
+            <details>
+              <summary>Detalhes — onde o tempo vai embora</summary>
+              <div class="detailsBody">
+                <ul>
+                  <li>Rechecagens por dúvida e divergência.</li>
+                  <li>Busca manual em múltiplas fontes/bases.</li>
+                  <li>Documentação inconsistente que volta para revisão.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+
+          <div class="card">
+            <h3>Impacto financeiro</h3>
+            <ul>
+              <li>Falhas em adulterações sutis aumentam passivo jurídico.</li>
+              <li>Reclassificações tardias e retirada de lotes → perda direta.</li>
+              <li>Menor lucratividade por unidade processada.</li>
+            </ul>
+            <details>
+              <summary>Detalhes — como vira perda na prática</summary>
+              <div class="detailsBody">
+                <ul>
+                  <li>Veículo sai do lote por atraso → menor aproveitamento.</li>
+                  <li>Retrabalho consome equipe e atrasa operações.</li>
+                  <li>Decisão sem evidência aumenta contestação.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="dock">
+          <div class="left">
+            <div class="progress"><div class="bar"></div></div>
+            <div class="counter"></div>
+          </div>
+          <div class="right">
+            <button class="btn prev2" aria-label="Slide anterior">←</button>
+            <button class="btn next2" aria-label="Próximo slide">→</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3 -->
+      <section class="slide" data-title="Solução">
+        <div class="vscroll">
+          <div class="topline">
+            <div class="brand"><span class="dot"></span> Verifica Placa</div>
+            <div class="meta">Solução</div>
+          </div>
+
+          <h2>Automação inteligente para decisões técnicas</h2>
+          <p>Centraliza dados e aplica critérios padronizados para análises rápidas e consistentes.</p>
+
+          <div class="risk">
+            <div class="icon">📏</div>
+            <div>
+              <div class="title">Padronização de critérios</div>
+              <div class="desc">Reduz divergência e retrabalho com critérios técnicos rigorosos.</div>
+            </div>
+          </div>
+
+          <div class="risk">
+            <div class="icon">🧠</div>
+            <div>
+              <div class="title">Detecção automática</div>
+              <div class="desc">Identifica sinais de intervenção física e divergências documentais.</div>
+            </div>
+          </div>
+
+          <div class="risk">
+            <div class="icon">🧾</div>
+            <div>
+              <div class="title">Laudo auditável</div>
+              <div class="desc">Evidências + histórico completo para segurança jurídica.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Saídas do sistema</h3>
+            <span class="pill"><b>Aprovado</b></span>
+            <span class="pill"><b>Atenção</b></span>
+            <span class="pill"><b>Bloqueado</b></span>
+
+            <details>
+              <summary>Detalhes — evidências no laudo</summary>
+              <div class="detailsBody">
+                <ul>
+                  <li>Indício visual: fonte incompatível, alinhamento irregular.</li>
+                  <li>Marcação com profundidade inconsistente ou sinais de polimento.</li>
+                  <li>Divergência entre fontes (quando aplicável) com rastros.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="dock">
+          <div class="left">
+            <div class="progress"><div class="bar"></div></div>
+            <div class="counter"></div>
+          </div>
+          <div class="right">
+            <button class="btn prev2" aria-label="Slide anterior">←</button>
+            <button class="btn next2" aria-label="Próximo slide">→</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4 -->
+      <section class="slide" data-title="Fluxo">
+        <div class="vscroll">
+          <div class="topline">
+            <div class="brand"><span class="dot"></span> Verifica Placa</div>
+            <div class="meta">Fluxo</div>
+          </div>
+
+          <h2>Fluxo auditável ponta a ponta</h2>
+          <p>Role ↔ dentro da tabela (se precisar).</p>
+
+          <div class="tableWrap" aria-label="Tabela com rolagem lateral">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:140px">Etapa</th>
+                  <th>Descrição do processo</th>
+                  <th style="width:260px">Resultado esperado</th>
+                  <th style="width:240px">Controles / Evidências</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b style="color:#fff">Entrada</b></td>
+                  <td>Captura da placa + contexto (móvel/fixo).</td>
+                  <td>Dados prontos para processamento.</td>
+                  <td>Registro de origem, data/hora, operador/dispositivo.</td>
+                </tr>
+                <tr>
+                  <td><b style="color:#fff">Coleta</b></td>
+                  <td>Consulta a bases autorizadas + consolidação de histórico.</td>
+                  <td>Visão consolidada para decisão.</td>
+                  <td>Fonte consultada, retorno, carimbo e versionamento.</td>
+                </tr>
+                <tr>
+                  <td><b style="color:#fff">Análise</b></td>
+                  <td>IA detecta inconsistências e fraudes (visual/documental).</td>
+                  <td>Triagem por risco + justificativas.</td>
+                  <td>Motivos/alertas, thresholds, evidências associadas.</td>
+                </tr>
+                <tr>
+                  <td><b style="color:#fff">Laudo</b></td>
+                  <td>Documento padronizado com evidências e histórico.</td>
+                  <td>Segurança jurídica e rastreabilidade.</td>
+                  <td>Laudo versionado, trilha de revisão humana (se houver).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <details>
+            <summary>Detalhes — auditoria</summary>
+            <div class="detailsBody">
+              <ul>
+                <li>Critérios e regras versionados: alteração fica registrada.</li>
+                <li>Decisão humana (quando aplicável) registrada com justificativa.</li>
+                <li>Histórico completo por caso para compliance.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+
+        <div class="dock">
+          <div class="left">
+            <div class="progress"><div class="bar"></div></div>
+            <div class="counter"></div>
+          </div>
+          <div class="right">
+            <button class="btn prev2" aria-label="Slide anterior">←</button>
+            <button class="btn next2" aria-label="Próximo slide">→</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5 -->
+      <section class="slide" data-title="Visão Computacional">
+        <div class="vscroll">
+          <div class="topline">
+            <div class="brand"><span class="dot"></span> Verifica Placa</div>
+            <div class="meta">Visão Computacional</div>
+          </div>
+
+          <h2>Detecção avançada de fraudes</h2>
+          <p>Tecnologia para identificar sinais que o olho humano pode ignorar.</p>
+
+          <div class="risk">
+            <div class="icon">🔤</div>
+            <div>
+              <div class="title">Análise de caracteres</div>
+              <div class="desc">Conformidade com padrão e identificação de fontes irregulares.</div>
+            </div>
+          </div>
+
+          <div class="risk">
+            <div class="icon">📐</div>
+            <div>
+              <div class="title">Precisão geométrica</div>
+              <div class="desc">Desalinhamentos e inconsistência na profundidade de gravação.</div>
+            </div>
+          </div>
+
+          <div class="risk">
+            <div class="icon">🧱</div>
+            <div>
+              <div class="title">Integridade física</div>
+              <div class="desc">Detecção de lixamento, polimento e intervenções na estrutura metálica.</div>
+            </div>
+          </div>
+
+          <details>
+            <summary>Detalhes — reduzir falso positivo</summary>
+            <div class="detailsBody">
+              <ul>
+                <li>Thresholds calibrados por contexto e qualidade de captura.</li>
+                <li>Combinar sinais (visual + dados) para elevar confiança.</li>
+                <li>Human-in-the-loop em “Atenção” e “Bloqueado”.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+
+        <div class="dock">
+          <div class="left">
+            <div class="progress"><div class="bar"></div></div>
+            <div class="counter"></div>
+          </div>
+          <div class="right">
+            <button class="btn prev2" aria-label="Slide anterior">←</button>
+            <button class="btn next2" aria-label="Próximo slide">→</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6 -->
+      <section class="slide" data-title="Alertas">
+        <div class="vscroll">
+          <div class="topline">
+            <div class="brand"><span class="dot"></span> Verifica Placa</div>
+            <div class="meta">Alertas</div>
+          </div>
+
+          <h2>Classificação por risco</h2>
+          <p>Saída objetiva para acelerar decisão e priorizar revisão humana.</p>
+
+          <div class="card">
+            <h3>Aprovado</h3>
+            <p>Conformidade técnica; segue fluxo normal.</p>
+          </div>
+
+          <div class="card">
+            <h3>Atenção</h3>
+            <p>Indícios leves; recomenda validação humana rápida.</p>
+          </div>
+
+          <div class="card">
+            <h3>Bloqueado</h3>
+            <p>Indícios fortes; trava automático e exige ação/inspeção.</p>
+          </div>
+        </div>
+
+        <div class="dock">
+          <div class="left">
+            <div class="progress"><div class="bar"></div></div>
+            <div class="counter"></div>
+          </div>
+          <div class="right">
+            <button class="btn prev2" aria-label="Slide anterior">←</button>
+            <button class="btn next2" aria-label="Próximo slide">→</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7 -->
+      <section class="slide" data-title="Implementação">
+        <div class="vscroll">
+          <div class="topline">
+            <div class="brand"><span class="dot"></span> Verifica Placa</div>
+            <div class="meta">Implementação</div>
+          </div>
+
+          <h2>Implantação em fases (governança)</h2>
+          <p>Evolução tecnológica com controle final humano e trilha de auditoria.</p>
+
+          <div class="tableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:140px">Fase</th>
+                  <th style="width:260px">Foco</th>
+                  <th>Objetivo técnico</th>
+                  <th style="width:260px">Saída</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b style="color:#fff">Fase 1</b></td>
+                  <td>Regras + automação básica</td>
+                  <td>Automatizar consultas e padronizar critérios de negócio.</td>
+                  <td>Laudo padronizado + rastreabilidade.</td>
+                </tr>
+                <tr>
+                  <td><b style="color:#fff">Fase 2</b></td>
+                  <td>IA supervisionada</td>
+                  <td>Refinar detecção com dados rotulados.</td>
+                  <td>Triagem por risco mais precisa.</td>
+                </tr>
+                <tr>
+                  <td><b style="color:#fff">Fase 3</b></td>
+                  <td>Aprendizado contínuo</td>
+                  <td>Feedback humano + governança.</td>
+                  <td>Melhoria contínua com controle.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <details>
+            <summary>Detalhes — governança e compliance</summary>
+            <div class="detailsBody">
+              <ul>
+                <li>Apoio à decisão com validação humana nos casos críticos.</li>
+                <li>Critérios versionados e rastreáveis.</li>
+                <li>Auditoria completa: evidência + trilha da decisão.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+
+        <div class="dock">
+          <div class="left">
+            <div class="progress"><div class="bar"></div></div>
+            <div class="counter"></div>
+          </div>
+          <div class="right">
+            <button class="btn prev2" aria-label="Slide anterior">←</button>
+            <button class="btn next2" aria-label="Próximo slide">→</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    const hscroll = document.getElementById('hscroll');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const bar = document.getElementById('bar');
+    const counter = document.getElementById('counter');
+
+    function currentIndex(){
+      const w = hscroll.clientWidth;
+      return Math.max(0, Math.min(slides.length-1, Math.round(hscroll.scrollLeft / w)));
+    }
+
+    function update(){
+      const idx = currentIndex();
+      const total = slides.length;
+
+      const bars = document.querySelectorAll('.bar');
+      const counters = document.querySelectorAll('.counter');
+
+      bars.forEach(b => b.style.width = ((idx+1)/total*100) + '%');
+      counters.forEach(c => c.textContent = `${idx+1} / ${total}`);
+      if(counter) counter.textContent = `${idx+1} / ${total}`;
+
+      document.title = `Verifica Placa — ${slides[idx].dataset.title || ("Slide " + (idx+1))}`;
+    }
+
+    function goTo(i){
+      const total = slides.length;
+      const clamped = Math.max(0, Math.min(total-1, i));
+      const w = hscroll.clientWidth;
+      hscroll.scrollTo({ left: w * clamped, behavior: 'smooth' });
+
+      const vs = slides[clamped].querySelector('.vscroll');
+      if(vs) vs.scrollTop = 0;
+    }
+
+    // Botões do slide 1
+    const prev = document.getElementById('prev');
+    const next = document.getElementById('next');
+    if(prev) prev.addEventListener('click', () => goTo(currentIndex()-1));
+    if(next) next.addEventListener('click', () => goTo(currentIndex()+1));
+
+    // Botões replicados (slides 2..7)
+    document.querySelectorAll('.prev2').forEach(b => b.addEventListener('click', ()=> goTo(currentIndex()-1)));
+    document.querySelectorAll('.next2').forEach(b => b.addEventListener('click', ()=> goTo(currentIndex()+1)));
+
+    hscroll.addEventListener('scroll', () => window.requestAnimationFrame(update));
+
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'ArrowRight' || e.key === ' '){ e.preventDefault(); goTo(currentIndex()+1); }
+      if(e.key === 'ArrowLeft'){ e.preventDefault(); goTo(currentIndex()-1); }
+      if(e.key === 'Home'){ goTo(0); }
+      if(e.key === 'End'){ goTo(slides.length-1); }
+    });
+
+    update();
+
+    window.addEventListener('resize', () => {
+      goTo(currentIndex());
+      update();
+    });
+  </script>
+</body>
+</html>
